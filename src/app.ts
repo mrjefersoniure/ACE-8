@@ -4,6 +4,7 @@ import path from "path";
 import { AppContainerFactory, AppDependencies } from "./presentation/factories/AppContainerFactory.js";
 import { errorHandler } from "./presentation/middlewares/errorHandler.js";
 import { createApiRouter } from "./presentation/routes/createApiRouter.js";
+import { createDocsRouter } from "./presentation/routes/createDocsRouter.js";
 
 /**
  * Composition Root / Facade da aplicação Express.
@@ -16,6 +17,7 @@ export function createApp(deps?: AppDependencies): Express {
   app.use(express.json());
 
   app.use(express.static(path.join(process.cwd(), "public")));
+  app.use("/api-explorer", createDocsRouter());
   app.use("/api", createApiRouter(container));
 
   app.use((_req, res) => {

@@ -111,9 +111,9 @@ A API será iniciada em `http://localhost:3001/api` (verifique em `GET http://lo
 
 | Perfil | E-mail | Senha | Permissões Principais |
 |---|---|---|---|
-| `ADMIN` | `admin@zaut.com` | `123456` | Acesso total, aprovação/pagamento de OS e exclusão |
-| `TECHNICIAN` | `tecnico@zaut.com` | `123456` | Atendimento e transição de status de chamados |
-| `COLLABORATOR` | `colaborador@zaut.com` | `123456` | Abertura de chamados, consulta e comentários |
+| `ADMIN` | `admin@sistema.com` | `123456` | Acesso total, aprovação/pagamento de OS e exclusão |
+| `TECHNICIAN` | `tecnico@sistema.com` | `123456` | Atendimento e transição de status de chamados |
+| `COLLABORATOR` | `colaborador@sistema.com` | `123456` | Abertura de chamados, consulta e comentários |
 
 ---
 

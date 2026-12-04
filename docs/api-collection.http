@@ -4,12 +4,12 @@
 ### 1. Healthcheck
 GET {{baseUrl}}/health
 
-### 2. Login (Seed Admin: admin@zaut.com / 123456)
+### 2. Login (Seed Admin: admin@sistema.com / 123456)
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@zaut.com",
+  "email": "admin@sistema.com",
   "password": "123456"
 }
 
@@ -19,7 +19,7 @@ Content-Type: application/json
 
 {
   "name": "Novo Técnico",
-  "email": "novo.tecnico@zaut.com",
+  "email": "novo.tecnico@sistema.com",
   "password": "password123",
   "role": "TECHNICIAN",
   "sector": "Manutenção"

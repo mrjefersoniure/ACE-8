@@ -8,8 +8,8 @@ import { Money } from "../../src/domain/value-objects/Money.js";
 
 describe("Domain Layer - Value Objects, Entities & Strategy", () => {
   it("deve validar e normalizar Email", () => {
-    const email = Email.create("  Admin@Zaut.COM ");
-    expect(email.toString()).toBe("admin@zaut.com");
+    const email = Email.create("  Admin@Sistema.COM ");
+    expect(email.toString()).toBe("admin@sistema.com");
     expect(() => Email.create("invalido")).toThrow(ValidationError);
   });
 

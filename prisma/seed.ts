@@ -8,11 +8,11 @@ async function main() {
   const passwordHash = await bcrypt.hash("123456", 10);
 
   const admin = await prisma.user.upsert({
-    where: { email: "admin@zaut.com" },
+    where: { email: "admin@sistema.com" },
     update: {},
     create: {
-      name: "Administrador Zaut",
-      email: "admin@zaut.com",
+      name: "Administrador Sistema",
+      email: "admin@sistema.com",
       passwordHash,
       role: "ADMIN",
       sector: "Diretoria",
@@ -20,11 +20,11 @@ async function main() {
   });
 
   const technician = await prisma.user.upsert({
-    where: { email: "tecnico@zaut.com" },
+    where: { email: "tecnico@sistema.com" },
     update: {},
     create: {
       name: "Carlos Técnico",
-      email: "tecnico@zaut.com",
+      email: "tecnico@sistema.com",
       passwordHash,
       role: "TECHNICIAN",
       sector: "Manutenção",
@@ -32,11 +32,11 @@ async function main() {
   });
 
   const collaborator = await prisma.user.upsert({
-    where: { email: "colaborador@zaut.com" },
+    where: { email: "colaborador@sistema.com" },
     update: {},
     create: {
       name: "Ana Recepção",
-      email: "colaborador@zaut.com",
+      email: "colaborador@sistema.com",
       passwordHash,
       role: "COLLABORATOR",
       sector: "Quixadá Centro",
@@ -95,7 +95,7 @@ async function main() {
     });
   }
 
-  console.log("Seed concluído com sucesso! Usuários: admin@zaut.com, tecnico@zaut.com, colaborador@zaut.com (senha: 123456)");
+  console.log("Seed concluído com sucesso! Usuários: admin@sistema.com, tecnico@sistema.com, colaborador@sistema.com (senha: 123456)");
 }
 
 main()

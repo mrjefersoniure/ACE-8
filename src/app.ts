@@ -1,9 +1,9 @@
 import cors from "cors";
 import express, { Express } from "express";
+import path from "path";
 import { AppContainerFactory, AppDependencies } from "./presentation/factories/AppContainerFactory.js";
 import { errorHandler } from "./presentation/middlewares/errorHandler.js";
 import { createApiRouter } from "./presentation/routes/createApiRouter.js";
-import { createDocsRouter } from "./presentation/routes/createDocsRouter.js";
 
 /**
  * Composition Root / Facade da aplicação Express.
@@ -15,7 +15,7 @@ export function createApp(deps?: AppDependencies): Express {
   app.use(cors());
   app.use(express.json());
 
-  app.use("/", createDocsRouter());
+  app.use(express.static(path.join(process.cwd(), "public")));
   app.use("/api", createApiRouter(container));
 
   app.use((_req, res) => {

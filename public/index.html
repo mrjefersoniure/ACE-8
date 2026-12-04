@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Zaut — Gestão de Manutenção e Ordens de Serviço</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- AUTH VIEW -->
+  <section id="authView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo">Z</div>
+        <div>
+          <h1>Sistema Zaut</h1>
+          <p>Gestão de Manutenção &amp; Ordens de Serviço</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLoginBtn" class="tab-btn active" onclick="switchAuthTab('login')">Entrar</button>
+        <button id="tabRegisterBtn" class="tab-btn" onclick="switchAuthTab('register')">Criar Conta</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" type="email" required placeholder="seu.email@sistema.com" value="admin@sistema.com" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Senha</label>
+          <input id="loginPassword" type="password" required placeholder="••••••" value="123456" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Entrar no Sistema</button>
+
+        <div class="quick-demo">
+          <span>Acesso rápido (Demo):</span>
+          <div class="quick-demo-btns">
+            <button type="button" class="btn-chip" onclick="fillDemoLogin('admin@sistema.com')">Admin</button>
+            <button type="button" class="btn-chip" onclick="fillDemoLogin('tecnico@sistema.com')">Técnico</button>
+            <button type="button" class="btn-chip" onclick="fillDemoLogin('colaborador@sistema.com')">Colaborador</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="regName">Nome completo</label>
+          <input id="regName" type="text" required minlength="2" placeholder="Ex: João Silva" />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">E-mail</label>
+          <input id="regEmail" type="email" required placeholder="joao@sistema.com" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Senha (mín. 6 caracteres)</label>
+          <input id="regPassword" type="password" required minlength="6" placeholder="••••••" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regRole">Perfil</label>
+            <select id="regRole">
+              <option value="COLLABORATOR">Colaborador</option>
+              <option value="TECHNICIAN">Técnico</option>
+              <option value="ADMIN">Administrador</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="regSector">Unidade / Setor</label>
+            <input id="regSector" type="text" placeholder="Quixadá Centro" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Cadastrar e Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="appView" class="app-layout hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo small">Z</div>
+        <div>
+          <strong>Sistema Zaut</strong>
+          <small>MVP APS II</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard" onclick="navigateTo('dashboard')">
+          <span>📊</span> Visão Geral
+        </button>
+        <button class="nav-item" data-section="maintenances" onclick="navigateTo('maintenances')">
+          <span>🛠️</span> Manutenções
+        </button>
+        <button class="nav-item" data-section="serviceOrders" onclick="navigateTo('serviceOrders')">
+          <span>🧾</span> Ordens de Serviço
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-info">
+            <strong id="userName">Usuário</strong>
+            <span id="userRoleBadge" class="role-badge">ADMIN</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-full" onclick="handleLogout()">Sair</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Visão Geral</h2>
+          <p id="pageSubtitle" class="muted">Resumo operacional de chamados, SLA e custos</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" onclick="openNewMaintenanceModal()">+ Novo Chamado</button>
+          <button class="btn btn-secondary" onclick="openNewServiceOrderModal()">+ Nova OS</button>
+        </div>
+      </header>
+
+      <!-- SECTION: DASHBOARD -->
+      <section id="section-dashboard" class="page-section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total de Chamados</span>
+            <strong class="kpi-value" id="kpiTotal">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Em Aberto</span>
+            <strong class="kpi-value text-blue" id="kpiOpen">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Em Andamento</span>
+            <strong class="kpi-value text-amber" id="kpiInProgress">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Concluídos</span>
+            <strong class="kpi-value text-green" id="kpiCompleted">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Custo Estimado</span>
+            <strong class="kpi-value" id="kpiCost">R$ 0,00</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">SLAs Vencidos</span>
+            <strong class="kpi-value text-red" id="kpiSla">0</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Últimos Chamados de Manutenção</h3>
+            <button class="btn btn-link" onclick="navigateTo('maintenances')">Ver todos →</button>
+          </div>
+          <div id="dashboardRecentList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- SECTION: MAINTENANCES -->
+      <section id="section-maintenances" class="page-section hidden">
+        <div class="filters-bar">
+          <select id="filterMaintStatus" onchange="loadMaintenances()">
+            <option value="">Todos os status</option>
+            <option value="open">Aberto</option>
+            <option value="in_progress">Em andamento</option>
+            <option value="completed">Concluído</option>
+            <option value="cancelled">Cancelado</option>
+          </select>
+          <select id="filterMaintPriority" onchange="loadMaintenances()">
+            <option value="">Todas as prioridades</option>
+            <option value="urgent">Urgente (SLA 4h)</option>
+            <option value="high">Alta (SLA 24h)</option>
+            <option value="medium">Média (SLA 72h)</option>
+            <option value="low">Baixa (SLA 168h)</option>
+          </select>
+          <input id="filterMaintUnit" type="text" placeholder="Filtrar por unidade..." oninput="loadMaintenances()" />
+        </div>
+
+        <div class="panel">
+          <div id="maintenancesTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- SECTION: SERVICE ORDERS -->
+      <section id="section-serviceOrders" class="page-section hidden">
+        <div class="filters-bar">
+          <select id="filterSoStatus" onchange="loadServiceOrders()">
+            <option value="">Todos os status</option>
+            <option value="pending">Pendente</option>
+            <option value="approved">Aprovada</option>
+            <option value="paid">Paga</option>
+            <option value="rejected">Rejeitada</option>
+          </select>
+          <input id="filterSoUnit" type="text" placeholder="Filtrar por unidade..." oninput="loadServiceOrders()" />
+        </div>
+
+        <div class="panel">
+          <div id="serviceOrdersTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: NEW MAINTENANCE -->
+  <div id="modalNewMaintenance" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Abrir Chamado de Manutenção</h3>
+        <button class="modal-close" onclick="closeModal('modalNewMaintenance')">✕</button>
+      </div>
+      <form onsubmit="handleCreateMaintenance(event)">
+        <div class="form-group">
+          <label>Descrição da Ocorrência</label>
+          <textarea id="newMaintOccurrence" rows="3" required minlength="3" placeholder="Ex: Esteira 04 apresentando falha no painel"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Unidade</label>
+            <input id="newMaintUnit" type="text" required value="Quixadá Centro" />
+          </div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <input id="newMaintCategory" type="text" value="Equipamentos" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prioridade (Define o SLA)</label>
+            <select id="newMaintPriority">
+              <option value="low">Baixa (SLA 168h)</option>
+              <option value="medium" selected>Média (SLA 72h)</option>
+              <option value="high">Alta (SLA 24h)</option>
+              <option value="urgent">Urgente (SLA 4h)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Custo Estimado (R$)</label>
+            <input id="newMaintCost" type="number" step="0.01" min="0" value="0" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modalNewMaintenance')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Criar Chamado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW SERVICE ORDER -->
+  <div id="modalNewServiceOrder" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Nova Ordem de Serviço (OS)</h3>
+        <button class="modal-close" onclick="closeModal('modalNewServiceOrder')">✕</button>
+      </div>
+      <form onsubmit="handleCreateServiceOrder(event)">
+        <div class="form-group">
+          <label>Descrição do Serviço / Despesa</label>
+          <input id="newSoDescription" type="text" required minlength="3" placeholder="Ex: Troca de rolamento da esteira" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor (R$)</label>
+            <input id="newSoAmount" type="number" step="0.01" min="0.01" required placeholder="250.00" />
+          </div>
+          <div class="form-group">
+            <label>Data da Despesa</label>
+            <input id="newSoDate" type="date" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Unidade</label>
+            <input id="newSoUnit" type="text" required value="Quixadá Centro" />
+          </div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <input id="newSoCategory" type="text" value="Peças e Reparos" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Vincular a Chamado de Manutenção (Opcional)</label>
+          <select id="newSoMaintId">
+            <option value="">Nenhum vínculo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Observações</label>
+          <textarea id="newSoNotes" rows="2" placeholder="Detalhes adicionais..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modalNewServiceOrder')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Criar Ordem de Serviço</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAILS & COMMENTS -->
+  <div id="modalDetails" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="detailsTitle">Detalhes</h3>
+        <button class="modal-close" onclick="closeModal('modalDetails')">✕</button>
+      </div>
+      <div id="detailsBody" class="details-body"></div>
+      <div class="comments-section">
+        <h4>Comentários</h4>
+        <div id="commentsList" class="comments-list"></div>
+        <form class="comment-form" onsubmit="handleAddComment(event)">
+          <input id="newCommentInput" type="text" required placeholder="Escreva um comentário..." />
+          <button type="submit" class="btn btn-primary">Enviar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

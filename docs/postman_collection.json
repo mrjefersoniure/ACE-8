@@ -1,0 +1,125 @@
+{
+  "info": {
+    "name": "Zaut Maintenance API MVP (APS II)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "token", "value": "" },
+    { "key": "maintId", "value": "" },
+    { "key": "soId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Healthcheck",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Login (Admin Seed)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@zaut.com\",\n  \"password\": \"123456\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Maintenances - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/maintenances"
+      }
+    },
+    {
+      "name": "Maintenances - Metrics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/maintenances/metrics"
+      }
+    },
+    {
+      "name": "Maintenances - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/maintenances",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"occurrence\": \"Esteira 05 desligando sozinha\",\n  \"unit\": \"Quixadá Centro\",\n  \"category\": \"Equipamentos\",\n  \"priority\": \"high\",\n  \"estimatedCost\": 350\n}"
+        }
+      }
+    },
+    {
+      "name": "Maintenances - Transition Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/maintenances/{{maintId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Service Orders - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/service-orders"
+      }
+    },
+    {
+      "name": "Service Orders - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/service-orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Manutenção preventiva placa inversora\",\n  \"amount\": 350,\n  \"expenseDate\": \"2026-10-22\",\n  \"unit\": \"Quixadá Centro\",\n  \"maintenanceRequestId\": \"{{maintId}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Service Orders - Approve",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/service-orders/{{soId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paymentStatus\": \"approved\"\n}"
+        }
+      }
+    }
+  ]
+}

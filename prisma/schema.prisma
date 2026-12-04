@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String                @id @default(uuid())
+  name                String
+  email               String                @unique
+  passwordHash        String
+  role                String                @default("COLLABORATOR") // ADMIN | TECHNICIAN | COLLABORATOR
+  sector              String?
+  active              Boolean               @default(true)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  maintenanceRequests MaintenanceRequest[]  @relation("MaintenanceRequester")
+  maintenanceComments MaintenanceComment[]
+  serviceOrders       ServiceOrder[]        @relation("ServiceOrderRequester")
+  serviceOrderComments ServiceOrderComment[]
+}
+
+model MaintenanceRequest {
+  id           String               @id @default(uuid())
+  occurrence   String
+  unit         String
+  category     String               @default("Geral")
+  priority     String               @default("medium") // low | medium | high | urgent
+  status       String               @default("open")   // open | in_progress | completed | cancelled
+  estimatedCost Float               @default(0)
+  slaDeadline  DateTime
+  cancelReason String?
+  requesterId  String
+  requester    User                 @relation("MaintenanceRequester", fields: [requesterId], references: [id])
+  comments     MaintenanceComment[]
+  serviceOrders ServiceOrder[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([status])
+  @@index([priority])
+  @@index([unit])
+}
+
+model MaintenanceComment {
+  id                   String             @id @default(uuid())
+  maintenanceRequestId String
+  maintenanceRequest   MaintenanceRequest @relation(fields: [maintenanceRequestId], references: [id], onDelete: Cascade)
+  userId               String
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment              String
+  createdAt            DateTime           @default(now())
+}
+
+model ServiceOrder {
+  id                   String                @id @default(uuid())
+  description          String
+  amount               Float
+  paymentStatus        String                @default("pending") // pending | approved | paid | rejected
+  expenseDate          String                // YYYY-MM-DD
+  unit                 String
+  category             String                @default("Manutenção")
+  notes                String?
+  requesterId          String
+  requester            User                  @relation("ServiceOrderRequester", fields: [requesterId], references: [id])
+  maintenanceRequestId String?
+  maintenanceRequest   MaintenanceRequest?   @relation(fields: [maintenanceRequestId], references: [id], onDelete: SetNull)
+  comments             ServiceOrderComment[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  @@index([paymentStatus])
+  @@index([unit])
+}
+
+model ServiceOrderComment {
+  id             String       @id @default(uuid())
+  serviceOrderId String
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment        String
+  createdAt      DateTime     @default(now())
+}

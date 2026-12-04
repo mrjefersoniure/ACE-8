@@ -1,0 +1,96 @@
+@baseUrl = http://localhost:3001/api
+@token = COLE_SEU_JWT_AQUI
+
+### 1. Healthcheck
+GET {{baseUrl}}/health
+
+### 2. Login (Seed Admin: admin@zaut.com / 123456)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@zaut.com",
+  "password": "123456"
+}
+
+### 3. Registrar Novo Usuário
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Novo Técnico",
+  "email": "novo.tecnico@zaut.com",
+  "password": "password123",
+  "role": "TECHNICIAN",
+  "sector": "Manutenção"
+}
+
+### 4. Usuário Autenticado
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Listar Chamados de Manutenção
+GET {{baseUrl}}/maintenances
+Authorization: Bearer {{token}}
+
+### 6. Métricas de Manutenção
+GET {{baseUrl}}/maintenances/metrics
+Authorization: Bearer {{token}}
+
+### 7. Abrir Novo Chamado de Manutenção
+POST {{baseUrl}}/maintenances
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "occurrence": "Esteira 05 desligando sozinha após 10 minutos",
+  "unit": "Quixadá Centro",
+  "category": "Equipamentos",
+  "priority": "high",
+  "estimatedCost": 350
+}
+
+### 8. Atualizar Status do Chamado (open -> in_progress -> completed)
+PATCH {{baseUrl}}/maintenances/{{maintId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "in_progress"
+}
+
+### 9. Adicionar Comentário no Chamado
+POST {{baseUrl}}/maintenances/{{maintId}}/comments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "comment": "Placa inversora encaminhada para revisão."
+}
+
+### 10. Listar Ordens de Serviço
+GET {{baseUrl}}/service-orders
+Authorization: Bearer {{token}}
+
+### 11. Criar Ordem de Serviço
+POST {{baseUrl}}/service-orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "description": "Manutenção preventiva na placa inversora",
+  "amount": 350,
+  "expenseDate": "2026-10-22",
+  "unit": "Quixadá Centro",
+  "category": "Peças e Reparos",
+  "maintenanceRequestId": "{{maintId}}"
+}
+
+### 12. Aprovar / Pagar Ordem de Serviço (pending -> approved -> paid)
+PATCH {{baseUrl}}/service-orders/{{soId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "paymentStatus": "approved"
+}
